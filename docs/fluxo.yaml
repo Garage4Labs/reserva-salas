@@ -20,8 +20,8 @@ etapas:
 
   - id: revisao
     quem: agente revisor           # .claude/agents/revisor.md, contexto separado do construtor
-    entrega: APROVADO ou BLOQUEADO com a tabela critério x teste
-    portao: APROVADO; se BLOQUEADO, volta para construcao
+    entrega: APROVADO ou BLOQUEADO com a tabela critério x teste e o escopo do commit
+    portao: APROVADO, branch/mensagem/diff coerentes com a mesma SPEC; se BLOQUEADO, volta para construcao
 
   - id: pr
     quem: sistema                  # GitHub Actions: ci.yml e revisao-ia.yml
