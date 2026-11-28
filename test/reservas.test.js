@@ -83,3 +83,15 @@ test('CA-2: mesma hora em outra sala não é conflito', () => {
   assert.equal(r.status, 201);
   assert.equal(r.reserva.sala, 'lab-2');
 });
+
+test('CA-4: pedido acima da capacidade da sala devolve 400; no limite é aceito', () => {
+  const noLimite = criarReserva([], pedido({ pessoas: 30 }), AGORA);
+  assert.equal(noLimite.status, 201);
+
+  const excedido = criarReserva([], pedido({ pessoas: 31 }), AGORA);
+  assert.equal(excedido.status, 400);
+  assert.match(
+    excedido.erro,
+    /Capacidade excedida: lab-1 comporta 30 pessoas, mas foram pedidas 31/,
+  );
+});

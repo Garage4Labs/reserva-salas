@@ -1,7 +1,7 @@
 // Regras de reserva de salas (SPEC-001).
 // Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
-import { salaExiste } from './salas.js';
+import { SALAS, salaExiste } from './salas.js';
 
 const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 
@@ -23,6 +23,16 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     return { status: 400, erro: 'Datas inválidas: use ISO 8601, ex.: 2026-12-01T14:00:00-03:00' };
   }
   if (fim <= inicio) return { status: 400, erro: 'O fim precisa ser depois do início' };
+
+  if (pedido.pessoas !== undefined) {
+    const sala = SALAS.find((s) => s.id === pedido.sala);
+    if (Number(pedido.pessoas) > sala.capacidade) {
+      return {
+        status: 400,
+        erro: `Capacidade excedida: ${pedido.sala} comporta ${sala.capacidade} pessoas, mas foram pedidas ${pedido.pessoas}. Escolha uma sala maior ou reduza o número de pessoas`,
+      };
+    }
+  }
 
   const conflito = reservas.find(
     (r) =>
