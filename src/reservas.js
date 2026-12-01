@@ -1,7 +1,7 @@
 // Regras de reserva de salas (SPEC-001).
 // Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
-import { salaExiste } from './salas.js';
+import { SALAS, salaExiste } from './salas.js';
 
 const CAMPOS_OBRIGATORIOS = ['sala', 'inicio', 'fim', 'responsavel'];
 
@@ -24,8 +24,30 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   }
   if (fim <= inicio) return { status: 400, erro: 'O fim precisa ser depois do início' };
 
+  if (pedido.pessoas !== undefined) {
+    const sala = SALAS.find((s) => s.id === pedido.sala);
+    if (Number(pedido.pessoas) > sala.capacidade) {
+      return {
+        status: 400,
+        erro: `Capacidade excedida: ${pedido.sala} comporta ${sala.capacidade} pessoas, mas foram pedidas ${pedido.pessoas}. Escolha uma sala maior ou reduza o número de pessoas`,
+      };
+    }
+  }
+
+  const conflito = reservas.find(
+    (r) =>
+      r.sala === pedido.sala &&
+      inicio < new Date(r.fim) &&
+      fim > new Date(r.inicio),
+  );
+  if (conflito) {
+    return {
+      status: 409,
+      erro: `Conflito de horário: ${pedido.sala} já reservada nesse horário. Escolha outro horário ou outra sala`,
+    };
+  }
+
   // TODO CA-3 (SPEC-001): reserva que começa no passado é recusada com 400. (Lab 1)
-  // TODO CA-2 (SPEC-001): conflito de horário na mesma sala é recusado com 409. (Lab 3, teste antes!)
 
   const reserva = {
     id: reservas.length + 1,

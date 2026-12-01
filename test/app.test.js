@@ -33,6 +33,31 @@ test('POST /reservas cria e GET /reservas mostra a reserva', async () => {
   assert.ok(lista.some((r) => r.responsavel === 'prof.bruno'));
 });
 
+test('CA-2: POST /reservas devolve 409 para horário sobreposto', async () => {
+  const reserva = {
+    sala: 'lab-1',
+    inicio: '2026-12-03T14:00:00-03:00',
+    fim: '2026-12-03T16:00:00-03:00',
+    responsavel: 'prof.ana',
+  };
+  const criar = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(reserva),
+  });
+  assert.equal(criar.status, 201);
+
+  const conflito = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...reserva, inicio: '2026-12-03T15:00:00-03:00', fim: '2026-12-03T17:00:00-03:00', responsavel: 'prof.bruno' }),
+  });
+  assert.equal(conflito.status, 409);
+  const corpo = await conflito.json();
+  assert.match(corpo.erro, /conflito/i);
+  assert.match(corpo.erro, /lab-1/);
+});
+
 test('JSON inválido devolve 400', async () => {
   const resp = await fetch(`${base}/reservas`, { method: 'POST', body: '{isso não é json' });
   assert.equal(resp.status, 400);
