@@ -20,6 +20,8 @@ Professores (fazem a reserva) e secretaria (consulta a agenda). Cerca de 80 prof
 - **CA-4** · Dado o lab-1 com capacidade para 30 pessoas, quando peço uma reserva para 31 pessoas,
   então recebo 400 com a mensagem `Capacidade excedida: lab-1 comporta 30 pessoas, mas foram pedidas 31.
   Escolha uma sala maior ou reduza o número de pessoas`. Um pedido para exatamente 30 pessoas é aceito (201).
+  Se `pessoas` vier informado, precisa ser número inteiro maior que zero; `0`, negativo, fracionário
+  ou texto devolve 400 dizendo o formato esperado (revisão de cobertura, 18/12/2026).
 
 - **CA-5** · Dado um pedido com duração maior que 4 horas, quando reservo, então recebo 400;
   exatamente 4 horas é aceito (201). A borda é inclusiva, como no prazo de cancelamento.

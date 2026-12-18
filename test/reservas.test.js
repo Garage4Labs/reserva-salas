@@ -1,7 +1,7 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarReserva, cancelarReserva } from '../src/reservas.js';
+import { criarReserva, cancelarReserva, agendaDoDia } from '../src/reservas.js';
 
 const AGORA = new Date('2026-12-01T08:00:00-03:00');
 const pedido = (extra = {}) => ({
@@ -204,4 +204,98 @@ test('desafio Lab 4 CA-12: secretaria cancela qualquer reserva', () => {
   const r = cancelarReserva([ativa()], '1', { usuario: 'secretaria.geral', papel: 'secretaria' }, AGORA);
   assert.equal(r.status, 200);
   assert.equal(r.reserva.status, 'cancelada');
+});
+
+
+// Revisão de cobertura (18/12/2026): bordas e precedência, um teste por linha da tabela.
+test('CA-3: reserva que começa 1 minuto antes de agora devolve 400', () => {
+  const r = criarReserva([], pedido({ inicio: '2026-12-01T07:59:00-03:00', fim: '2026-12-01T09:00:00-03:00' }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /passado/);
+});
+
+test('CA-4: pessoas que não é inteiro maior que zero devolve 400', () => {
+  for (const pessoas of [0, -1, 1.5, 'abc', '31', null]) {
+    const r = criarReserva([], pedido({ pessoas }), AGORA);
+    assert.equal(r.status, 400, String(pessoas));
+    assert.match(r.erro, /inteiro maior que zero/);
+  }
+});
+
+test('SPEC-002 precedência linha 1: sem X-Usuario e id 999 devolve 400', () => {
+  assert.equal(cancelarReserva([], '999', {}, AGORA).status, 400);
+});
+
+test('SPEC-002 precedência linha 2: id 999 com X-Usuario devolve 404', () => {
+  assert.equal(cancelarReserva([], '999', { usuario: 'prof.ana' }, AGORA).status, 404);
+});
+
+test('SPEC-002 precedência linha 3: outro professor em reserva já cancelada recebe 403', () => {
+  const r = cancelarReserva([ativa({ status: 'cancelada' })], '1', { usuario: 'prof.bruno' }, AGORA);
+  assert.equal(r.status, 403);
+});
+
+test('SPEC-002 precedência linha 4: outro professor em reserva que começa em 1h recebe 403, não 409 de prazo', () => {
+  const r = cancelarReserva([ativa({ inicio: '2026-12-01T09:00:00-03:00' })], '1', { usuario: 'prof.bruno' }, AGORA);
+  assert.equal(r.status, 403);
+});
+
+test('SPEC-002 precedência linha 5: já cancelada vence já começou', () => {
+  const r = cancelarReserva([ativa({ status: 'cancelada', inicio: '2026-12-01T07:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(r.status, 409);
+  assert.match(r.erro, /já está cancelada/);
+});
+
+test('SPEC-002 precedência: já cancelada vence o prazo de 2h', () => {
+  const r = cancelarReserva([ativa({ status: 'cancelada', inicio: '2026-12-01T09:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(r.status, 409);
+  assert.match(r.erro, /já está cancelada/);
+});
+
+test('SPEC-002 CA-12: só o texto exato secretaria vale; Secretaria recebe 403', () => {
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'sec.geral', papel: 'Secretaria' }, AGORA).status, 403);
+  assert.equal(cancelarReserva([ativa({ status: 'cancelada' })], '1', { usuario: 'sec.geral', papel: 'secretaria' }, AGORA).status, 409);
+  assert.equal(cancelarReserva([ativa({ inicio: '2026-12-01T08:00:00-03:00' })], '1', { usuario: 'sec.geral', papel: 'secretaria' }, AGORA).status, 409);
+});
+
+test('SPEC-002 CA-1a: cancelar não altera o registro original recebido', () => {
+  const original = ativa();
+  const r = cancelarReserva([original], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(r.status, 200);
+  assert.equal(original.status, 'ativa');
+  assert.notEqual(r.reserva, original);
+});
+
+test('SPEC-003 CA-5: reserva às 22h (-03:00) entra na agenda do dia dela, não do dia seguinte', () => {
+  const criada = criarReserva([], pedido({ inicio: '2026-12-08T22:00:00-03:00', fim: '2026-12-08T23:00:00-03:00' }), AGORA);
+  assert.equal(criada.status, 201);
+  const doDia = agendaDoDia([criada.reserva], '2026-12-08');
+  assert.equal(doDia.status, 200);
+  assert.ok(doDia.agenda.salas['lab-1'].some((r) => r.id === criada.reserva.id));
+  const seguinte = agendaDoDia([criada.reserva], '2026-12-09');
+  assert.ok(!seguinte.agenda.salas['lab-1'].some((r) => r.id === criada.reserva.id));
+});
+
+test('SPEC-003 CA-1: agenda traz todas as salas na ordem de GET /salas, vazias como lista vazia', () => {
+  const r = agendaDoDia([ativa()], '2026-12-01');
+  assert.equal(r.status, 200);
+  assert.deepEqual(Object.keys(r.agenda.salas), ['lab-1', 'lab-2', 'auditorio']);
+  assert.deepEqual(r.agenda.salas['lab-2'], []);
+  assert.deepEqual(r.agenda.salas['auditorio'], []);
+});
+
+test('SPEC-003 CA-1: agenda ordena as reservas da sala por início', () => {
+  const tarde = ativa({ id: 2, inicio: '2026-12-01T16:00:00-03:00', fim: '2026-12-01T17:00:00-03:00' });
+  const manha = ativa({ id: 3, inicio: '2026-12-01T09:00:00-03:00', fim: '2026-12-01T10:00:00-03:00' });
+  const r = agendaDoDia([tarde, manha], '2026-12-01');
+  assert.deepEqual(r.agenda.salas['lab-1'].map((x) => x.id), [3, 2]);
+});
+
+test('SPEC-003 CA-6: 29/02 de ano bissexto é aceito e data inexistente devolve 400', () => {
+  assert.equal(agendaDoDia([], '2028-02-29').status, 200);
+  for (const dia of ['2026-02-29', '2026-02-30', '2026-04-31']) {
+    const r = agendaDoDia([], dia);
+    assert.equal(r.status, 400, dia);
+    assert.match(r.erro, /AAAA-MM-DD/);
+  }
 });

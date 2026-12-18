@@ -1,14 +1,14 @@
-# Fluxo da mini-fábrica do grupo (Lab 4) — Isaac Medeiros, Luca Esposito, Italo Sampaio,
-# Matheus Marques e João Arthur. Adaptado do exemplo da disciplina ao nosso processo:
+# Fluxo da mini-fábrica (Lab 4) — Italo Sampaio, trabalho individual.
+# Adaptado do exemplo da disciplina ao processo do projeto:
 # cada etapa tem quem faz, o que entrega e o portão de saída, com portões humanos
-# na aprovação do plano e do PR. Ferramentas do grupo: OpenCode, Copilot e Muse.
+# na aprovação do plano e do PR. Ferramentas usadas: OpenCode, Copilot e Muse.
 fluxo: mini-fabrica
 versao: 1.0.0
 etapas:
   - id: intencao
     quem: pessoa
     entrega: problema descrito e SPEC em rascunho (docs/specs/)
-    portao: o grupo concorda com o problema e com quem é o dono
+    portao: o aluno confirma o problema e quem é o dono
 
   - id: contrato
     quem: agente planejador        # .claude/agents/planejador.md
@@ -18,7 +18,7 @@ etapas:
   - id: construcao
     quem: agente construtor        # .claude/agents/construtor.md
     entrega: teste que falhou, código, npm test verde, commit numa branch
-    portao: npm test verde e hook de segredo sem bloqueio
+    portao: npm test verde e hook de segredo sem bloqueio; critério com data/hora tem teste noturno/de virada de dia, campo opcional tem teste de valor inválido e tabela de SPEC vira um teste por linha (lição L-04)
 
   - id: revisao
     quem: agente revisor           # .claude/agents/revisor.md, contexto separado do construtor
@@ -28,7 +28,7 @@ etapas:
   - id: pr
     quem: sistema                  # GitHub Actions: ci.yml e revisao-ia.yml
     entrega: PR com CI verde e comentário da revisão por IA
-    portao: CI verde e uma pessoa do grupo aprova o PR             # portão humano
+    portao: CI verde e o aluno aprova o PR             # portão humano
 
   - id: licoes
     quem: pessoa

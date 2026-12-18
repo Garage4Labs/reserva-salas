@@ -34,8 +34,11 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   }
 
   if (pedido.pessoas !== undefined) {
+    if (!Number.isInteger(pedido.pessoas) || pedido.pessoas <= 0) {
+      return { status: 400, erro: 'Pessoas inválido: informe um número inteiro maior que zero, ex.: "pessoas": 20' };
+    }
     const sala = SALAS.find((s) => s.id === pedido.sala);
-    if (Number(pedido.pessoas) > sala.capacidade) {
+    if (pedido.pessoas > sala.capacidade) {
       return {
         status: 400,
         erro: `Capacidade excedida: ${pedido.sala} comporta ${sala.capacidade} pessoas, mas foram pedidas ${pedido.pessoas}. Escolha uma sala maior ou reduza o número de pessoas`,
@@ -60,8 +63,10 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   const reserva = {
     id: reservas.reduce((max, r) => Math.max(max, r.id ?? 0), 0) + 1,
     sala: pedido.sala,
-    inicio: inicio.toISOString(),
-    fim: fim.toISOString(),
+    // Guarda o ISO como pedido, com o fuso: converter para UTC mudava o dia
+    // civil da reserva noturna e a agenda (SPEC-003 CA-5) mostrava no dia seguinte.
+    inicio: pedido.inicio,
+    fim: pedido.fim,
     responsavel: pedido.responsavel,
     status: 'ativa',
   };
@@ -129,11 +134,11 @@ export function agendaDoDia(reservas, dia) {
       || new Date(`${dia}T00:00:00Z`).toISOString().slice(0, 10) !== dia) {
     return { status: 400, erro: 'Dia inválido: use o formato AAAA-MM-DD, ex.: /agenda?dia=2026-12-01' };
   }
-  const salas = {};
+  const salas = Object.fromEntries(SALAS.map((s) => [s.id, []]));
   for (const r of reservas) {
     if (r.status === 'cancelada' || !r.inicio.startsWith(dia)) continue;
     (salas[r.sala] ??= []).push(r);
   }
-  for (const lista of Object.values(salas)) lista.sort((a, b) => a.inicio.localeCompare(b.inicio));
+  for (const lista of Object.values(salas)) lista.sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
   return { status: 200, agenda: { dia, salas } };
 }
