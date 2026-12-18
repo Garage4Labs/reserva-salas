@@ -142,3 +142,33 @@ test('SPEC-002 CA-8/CA-9/CA-10: já cancelada 409, id inválido 404, sem X-Usuar
   const lista = await (await fetch(`${base}/reservas`)).json();
   assert.ok(lista.some((r) => r.id === ativaReserva.id && r.status === 'ativa'));
 });
+
+
+test('desafio Lab 1 CA-4/SPEC-003: GET /reservas?sala= filtra por sala', async () => {
+  await criarViaApi({ sala: 'lab-1', inicio: '2026-12-07T09:00:00-03:00', fim: '2026-12-07T11:00:00-03:00', responsavel: 'prof.filtro' });
+  const lista = await (await fetch(`${base}/reservas?sala=lab-1`)).json();
+  assert.ok(lista.length >= 1);
+  assert.ok(lista.every((r) => r.sala === 'lab-1'));
+  assert.ok(lista.some((r) => r.responsavel === 'prof.filtro'));
+});
+
+test('SPEC-003: GET /agenda?dia= agrupa por sala, sem canceladas nem outro dia', async () => {
+  const a = await criarViaApi({ sala: 'lab-1', inicio: '2026-12-08T09:00:00-03:00', fim: '2026-12-08T11:00:00-03:00', responsavel: 'prof.agenda' });
+  await criarViaApi({ sala: 'lab-2', inicio: '2026-12-08T14:00:00-03:00', fim: '2026-12-08T16:00:00-03:00', responsavel: 'prof.agenda' });
+  const cancelada = await criarViaApi({ sala: 'lab-1', inicio: '2026-12-08T14:00:00-03:00', fim: '2026-12-08T16:00:00-03:00', responsavel: 'prof.agenda' });
+  await cancelarViaApi(cancelada.id, { 'x-usuario': 'prof.agenda' });
+
+  const resp = await fetch(`${base}/agenda?dia=2026-12-08`);
+  assert.equal(resp.status, 200);
+  const agenda = await resp.json();
+  assert.equal(agenda.dia, '2026-12-08');
+  assert.ok(agenda.salas['lab-1'].some((r) => r.id === a.id));
+  assert.ok(!agenda.salas['lab-1'].some((r) => r.id === cancelada.id));
+  assert.ok(agenda.salas['lab-2'].length >= 1);
+
+  for (const url of [`${base}/agenda`, `${base}/agenda?dia=08/12/2026`, `${base}/agenda?dia=2026-13-40`]) {
+    const erro = await fetch(url);
+    assert.equal(erro.status, 400, url);
+    assert.match((await erro.json()).erro, /AAAA-MM-DD/);
+  }
+});

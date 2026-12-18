@@ -1,7 +1,7 @@
 // Camada HTTP: só traduz requisição em chamada de função e resultado em resposta.
 // A regra de negócio mora em reservas.js.
 import { SALAS } from './salas.js';
-import { criarReserva, cancelarReserva } from './reservas.js';
+import { criarReserva, cancelarReserva, agendaDoDia } from './reservas.js';
 
 export function criarApp({ agora = () => new Date() } = {}) {
   const reservas = [];
@@ -12,7 +12,14 @@ export function criarApp({ agora = () => new Date() } = {}) {
       if (req.method === 'GET' && url.pathname === '/salas') return responder(res, 200, SALAS);
       if (req.method === 'GET' && url.pathname === '/reservas') {
         const incluirCanceladas = url.searchParams.get('incluirCanceladas') === 'true';
-        return responder(res, 200, incluirCanceladas ? reservas : reservas.filter((r) => r.status !== 'cancelada'));
+        const sala = url.searchParams.get('sala');
+        return responder(res, 200, reservas.filter(
+          (r) => (incluirCanceladas || r.status !== 'cancelada') && (!sala || r.sala === sala),
+        ));
+      }
+      if (req.method === 'GET' && url.pathname === '/agenda') {
+        const resultado = agendaDoDia(reservas, url.searchParams.get('dia'));
+        return responder(res, resultado.status, resultado.agenda ?? { erro: resultado.erro });
       }
       const rotaCancelamento = url.pathname.match(/^\/reservas\/(.+)$/);
       if (req.method === 'DELETE' && rotaCancelamento) {

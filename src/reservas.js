@@ -24,7 +24,13 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   }
   if (fim <= inicio) return { status: 400, erro: 'O fim precisa ser depois do início' };
   if (inicio < agora) {
-    return { status: 400, erro: 'A reserva não pode começar no passado: escolha um horário a partir de agora' };
+    return {
+      status: 400,
+      erro: `A reserva não pode começar no passado (agora são ${agora.toISOString()}): escolha um horário a partir de agora`,
+    };
+  }
+  if (fim - inicio > 4 * 60 * 60 * 1000) {
+    return { status: 400, erro: 'Duração máxima de 4 horas por reserva: divida em duas reservas ou reduza o horário' };
   }
 
   if (pedido.pessoas !== undefined) {
@@ -85,7 +91,7 @@ export function cancelarReserva(reservas, id, quem = {}, agora = new Date()) {
   if (!reserva) {
     return { status: 404, erro: 'Reserva não encontrada: confira o id em GET /reservas' };
   }
-  if (quem.usuario !== reserva.responsavel && quem.papel !== 'admin') {
+  if (quem.usuario !== reserva.responsavel && quem.papel !== 'admin' && quem.papel !== 'secretaria') {
     return {
       status: 403,
       erro: 'Apenas o responsável pela reserva ou um administrador pode cancelar: peça ao responsável pela reserva',
@@ -111,4 +117,23 @@ export function cancelarReserva(reservas, id, quem = {}, agora = new Date()) {
     };
   }
   return { status: 200, reserva: { ...reserva, status: 'cancelada' } };
+}
+
+
+/**
+ * Agenda do dia (SPEC-003): reservas ativas do dia, agrupadas por sala.
+ * O dia é a data do inicio como registrada (ISO), sem converter de fuso.
+ */
+export function agendaDoDia(reservas, dia) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia ?? '') || Number.isNaN(new Date(`${dia}T00:00:00Z`).getTime())
+      || new Date(`${dia}T00:00:00Z`).toISOString().slice(0, 10) !== dia) {
+    return { status: 400, erro: 'Dia inválido: use o formato AAAA-MM-DD, ex.: /agenda?dia=2026-12-01' };
+  }
+  const salas = {};
+  for (const r of reservas) {
+    if (r.status === 'cancelada' || !r.inicio.startsWith(dia)) continue;
+    (salas[r.sala] ??= []).push(r);
+  }
+  for (const lista of Object.values(salas)) lista.sort((a, b) => a.inicio.localeCompare(b.inicio));
+  return { status: 200, agenda: { dia, salas } };
 }

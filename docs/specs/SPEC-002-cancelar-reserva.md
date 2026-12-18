@@ -79,3 +79,6 @@ Conferência antes de aprovar:
 - [ ] Há pelo menos um caso de erro e um caso de borda
 - [ ] "Fora de escopo" tem pelo menos um item
 - [ ] Nenhuma pergunta aberta bloqueia o primeiro critério
+
+- **CA-12** (desafio Lab 4) · A secretaria cancela qualquer reserva: `X-Papel: secretaria`
+  tem a mesma permissão de cancelamento que `admin`, respeitados prazo e precedência.
