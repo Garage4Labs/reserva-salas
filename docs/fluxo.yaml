@@ -1,0 +1,38 @@
+# Fluxo da mini-fábrica (Lab 4) — Italo Sampaio, trabalho individual.
+# Adaptado do exemplo da disciplina ao processo do projeto:
+# cada etapa tem quem faz, o que entrega e o portão de saída, com portões humanos
+# na aprovação do plano e do PR. Ferramentas usadas: OpenCode, Copilot e Muse.
+fluxo: mini-fabrica
+versao: 1.0.0
+etapas:
+  - id: intencao
+    quem: pessoa
+    entrega: problema descrito e SPEC em rascunho (docs/specs/)
+    portao: o aluno confirma o problema e quem é o dono
+
+  - id: contrato
+    quem: agente planejador        # .claude/agents/planejador.md
+    entrega: perguntas, plano por critério e ordem dos passos
+    portao: uma pessoa responde as perguntas e aprova o plano      # portão humano
+
+  - id: construcao
+    quem: agente construtor        # .claude/agents/construtor.md
+    entrega: teste que falhou, código, npm test verde, commit numa branch
+    portao: npm test verde e hook de segredo sem bloqueio; critério com data/hora tem teste noturno/de virada de dia, campo opcional tem teste de valor inválido e tabela de SPEC vira um teste por linha (lição L-04)
+
+  - id: revisao
+    quem: agente revisor           # .claude/agents/revisor.md, contexto separado do construtor
+    entrega: APROVADO ou BLOQUEADO com a tabela critério x teste e o escopo do commit
+    portao: APROVADO, branch/mensagem/diff coerentes com a mesma SPEC e nenhum TODO de critério de aceite no diff (lição L-03); se BLOQUEADO, volta para construcao
+
+  - id: pr
+    quem: sistema                  # GitHub Actions: ci.yml e revisao-ia.yml
+    entrega: PR com CI verde e comentário da revisão por IA
+    portao: CI verde e o aluno aprova o PR             # portão humano
+
+  - id: licoes
+    quem: pessoa
+    entrega: cada falha do fluxo vira uma lição em docs/licoes/
+    portao: pelo menos uma lição vira mudança neste arquivo ou num subagente
+
+# Regra de ouro: quando o agente precisar de uma pessoa, ele para e diz QUEM, O QUÊ e POR QUÊ.
