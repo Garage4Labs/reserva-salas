@@ -1,54 +1,74 @@
-# reserva-salas · projeto-modelo da disciplina
+# reserva-salas · entrega do grupo
 
-API de reserva de salas, pequena de propósito, para praticar engenharia de software com agentes de IA.
-Serve para qualquer ferramenta: Claude Code, GitHub Copilot, Gemini CLI ou outra.
+API de reserva de salas construída pelo grupo nos labs da disciplina
+**Z963 — Tópicos Avançados em Engenharia de Software** (Unifor, pós em
+Engenharia de Software com DevOps, turma 03), a partir do projeto-modelo
+da disciplina.
 
-## Começar em 3 minutos
+**Grupo:** Isaac Medeiros, Luca Esposito, Italo Sampaio, Matheus Marques
+e João Arthur.
+**Ferramentas:** OpenCode, Copilot e Muse — custo zero.
+
+## Números
+
+- **32 testes, todos verdes** (`npm test`), sem nenhuma dependência
+  (Node.js 20+, só biblioteca padrão)
+- **Custo zero** nas sessões com agentes
+- 4 labs entregues e os desafios opcionais feitos (ver abaixo)
+
+## Como rodar
+
 ```bash
-# 1. Copie esta pasta para o repositório do seu grupo (ou use o repositório-modelo da turma)
-# 2. Node.js 20 ou mais novo:
-node --version
-# 3. Rode os testes (não há nada para instalar):
-npm test
-# 4. Suba a API e abra http://localhost:3000/salas
-npm start
-# 5. Ligue o hook de git que bloqueia segredo e teste quebrado:
-npm run hooks:git
+node --version   # Node.js 20 ou mais novo; não há nada para instalar
+npm test         # roda a suíte (32 testes)
+npm start        # sobe a API em http://localhost:3000
+npm run hooks:git  # liga o hook que bloqueia segredo e teste quebrado
 ```
 
 Testar na mão (outro terminal):
+
 ```bash
+curl http://localhost:3000/salas
 curl -X POST http://localhost:3000/reservas -H "content-type: application/json" \
   -d '{"sala":"lab-1","inicio":"2030-03-11T14:00:00-03:00","fim":"2030-03-11T16:00:00-03:00","responsavel":"prof.ana"}'
 ```
-No Windows PowerShell, `curl` não é o curl de verdade. Use:
-```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:3000/reservas -ContentType 'application/json' -Body '{"sala":"lab-1","inicio":"2030-03-11T14:00:00-03:00","fim":"2030-03-11T16:00:00-03:00","responsavel":"prof.ana"}'
-```
 
-## Aula a aula
-- **Desafios:** [docs/desafios.md](docs/desafios.md), para quem terminar antes.
-- **Aula 1:** siga o [roteiro da Aula 1](docs/roteiro-aula-1.md). Ficou para trás? A branch `lab-1-solucao` é publicada depois da aula (`git fetch` e `git switch lab-1-solucao`).
+No Windows PowerShell, `curl` não é o curl de verdade; use
+`Invoke-RestMethod` com o mesmo corpo.
 
-## O que tem aqui
-| Arquivo | Para que serve | Aula |
-|---|---|---|
-| `AGENTS.md` | Contexto do projeto para qualquer agente | 1 e 2 |
-| `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` | Apontam cada ferramenta para o `AGENTS.md` | 1 e 2 |
-| `docs/specs/SPEC-001-reservar-sala.md` | A SPEC com os critérios dos labs | 1 a 3 |
-| `docs/specs/_modelo-spec.md` | Modelo para as próximas SPECs | 2 |
-| `.claude/skills/escrever-teste/` e `.claude/commands/revisar-spec.md` | Skill e comando de exemplo | 2 |
-| `.claude/settings.json` e `scripts/bloqueia-segredo.js` | Hook do Claude Code que bloqueia segredo | 3 |
-| `.githooks/pre-commit` | O mesmo bloqueio, para qualquer ferramenta | 3 |
-| `.github/workflows/ci.yml` e `revisao-ia.yml` | CI e revisão automática do PR | 3 |
-| `.claude/agents/` | Subagentes planejador, construtor e revisor | 4 |
-| `docs/fluxo-exemplo.yaml` | Fluxo da mini-fábrica | 4 |
-| `docs/licoes/_modelo-licao.md` e `diario/DIARIO.md` | Lições e diário de bordo | todas |
+## O que foi construído
 
-## O que falta (é o trabalho de vocês)
-- **Lab 1:** CA-3, reserva no passado é recusada.
-- **Lab 2:** SPEC-002, cancelar reserva (só escrever e criticar, sem código).
-- **Lab 3:** CA-2, conflito de horário, com o teste antes do código.
-- **Lab 4:** implementar a SPEC-002 passando pelo fluxo da mini-fábrica.
+- **Lab 1 — reservar sala (SPEC-001):** CA-1, CA-2 e CA-3 fechados,
+  incluindo reserva no passado recusada com 400 (início exatamente agora
+  é aceito), com teste escrito antes do código.
+- **Lab 2 — cancelar reserva (SPEC-002):** SPEC escrita pelo grupo e
+  criticada pelo agente, sem código; skill `mensagem-de-erro` criada e
+  `AGENTS.md` atualizado com as convenções do grupo.
+- **Lab 3 — conflito e portões:** conflito de horário devolve 409
+  (horário encostado e outra sala não são conflito), hook anti-segredo,
+  pre-commit, CI e revisão por IA com custo registrado no PR.
+- **Lab 4 — mini-fábrica:** SPEC-002 implementada pelo fluxo
+  planejador → construtor → revisor (`docs/fluxo.yaml`), com
+  `DELETE /reservas/:id`, precedência de erros 400 → 404 → 403 → 409 e
+  as bordas de 2h e `admin` minúsculo. Três lições registradas em
+  `docs/licoes/` (L-01, L-02 e L-03), virando regra no revisor.
+- **Desafios opcionais:** mensagem do CA-3 com a hora atual, filtro
+  `GET /reservas?sala=`, duração máxima de 4h, agenda do dia
+  (`GET /agenda?dia=`, SPEC-003), reserva semanal só como SPEC
+  (SPEC-004), subagente crítico de SPEC, 409 pela API, capacidade da
+  sala (CA-4), secretaria cancela qualquer reserva (CA-12) e o caso dos
+  dois cards em paralelo resolvido pelo fluxo.
 
-Os grupos com tema próprio seguem os mesmos passos no projeto deles e usam este como referência.
+## Onde está cada coisa
+
+| Arquivo | Para que serve |
+|---|---|
+| `AGENTS.md` | Contexto do projeto para qualquer agente |
+| `docs/specs/` | SPEC-001 a SPEC-004 e o modelo de SPEC |
+| `diario/DIARIO.md` | Diário de bordo: prompts, acertos, erros e custo por aula |
+| `docs/fluxo.yaml` | Fluxo da mini-fábrica do grupo, com os portões |
+| `docs/licoes/` | Lições L-01, L-02 e L-03 |
+| `.claude/agents/` | Subagentes planejador, construtor, revisor e crítico |
+| `.claude/skills/` | Skills do grupo (escrever-teste, mensagem-de-erro) |
+| `.githooks/pre-commit`, `scripts/bloqueia-segredo.js` | Portões contra segredo |
+| `.github/workflows/` | CI e revisão por IA |

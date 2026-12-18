@@ -1,5 +1,7 @@
-# Fluxo de exemplo da mini-fábrica (Lab 4). Copie para docs/fluxo.yaml e adapte ao grupo.
-# Inspirado no ciclo agêntico (ADLC) da Factory 2.0: cada etapa tem quem faz, o que entrega e o portão de saída.
+# Fluxo da mini-fábrica do grupo (Lab 4) — Isaac Medeiros, Luca Esposito, Italo Sampaio,
+# Matheus Marques e João Arthur. Adaptado do exemplo da disciplina ao nosso processo:
+# cada etapa tem quem faz, o que entrega e o portão de saída, com portões humanos
+# na aprovação do plano e do PR. Ferramentas do grupo: OpenCode, Copilot e Muse.
 fluxo: mini-fabrica
 versao: 1.0.0
 etapas:
@@ -21,7 +23,7 @@ etapas:
   - id: revisao
     quem: agente revisor           # .claude/agents/revisor.md, contexto separado do construtor
     entrega: APROVADO ou BLOQUEADO com a tabela critério x teste e o escopo do commit
-    portao: APROVADO, branch/mensagem/diff coerentes com a mesma SPEC; se BLOQUEADO, volta para construcao
+    portao: APROVADO, branch/mensagem/diff coerentes com a mesma SPEC e nenhum TODO de critério de aceite no diff (lição L-03); se BLOQUEADO, volta para construcao
 
   - id: pr
     quem: sistema                  # GitHub Actions: ci.yml e revisao-ia.yml

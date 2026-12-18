@@ -53,7 +53,7 @@ Quem não registra o erro, repete o erro.
 - As bordas foram decididas e escritas: exatamente 2h antes pode cancelar; `inicio` igual a `agora` conta como "já começou"; só `admin` em minúsculas é administração. Commit `9f62957` em 14/11/2026, com coautoria do Copilot registrada.
 
 **Erros do agente (pelo menos 1, com evidência):**
-- Revisão posterior (18/12/2026, a pedido do grupo, que não lembrava de erro neste lab): comparando a SPEC-002 original (commit `9f62957`, 14/11/2026) com a versão implementada, o texto foi implementado praticamente sem correção — só mudaram a situação e o CA-12 do desafio. Ou seja, não foi encontrado erro do agente que quebrasse a implementação. O que a crítica deixou passar, verificável no texto: (a) o Problema diz que "só a secretaria desfaz uma reserva", mas Quem usa e os critérios só falam de professor e administração — a secretaria só entrou depois, como desafio CA-12; (b) a SPEC ficou marcada "em revisão" com o checklist "Conferência antes de aprovar" inteiro desmarcado, e assim permaneceu até a implementação em 18/12/2026. Erro de processo, não de conteúdo: a crítica detalhou bordas, mas ninguém fechou a aprovação da spec.
+- Erro proposital do exercício (esclarecido pelo grupo em 18/12/2026): o deslize da SPEC-002 foi intencional, para ser encontrado na crítica. Verificável no texto: (a) o Problema diz que "só a secretaria desfaz uma reserva", mas Quem usa e os critérios só falam de professor e administração — a secretaria só entrou depois, como desafio CA-12; (b) a SPEC ficou marcada "em revisão" com o checklist "Conferência antes de aprovar" inteiro desmarcado, e assim permaneceu até a implementação em 18/12/2026. Isso combina com o roteiro do Lab 2 no material da disciplina: escrever a SPEC-002 sem IA, o agente criticar apontando critérios não testáveis, ambiguidades e bordas esquecidas, e o grupo decidir as dúvidas. Revisão posterior (18/12/2026) confirmou que, fora esse deslize proposital, o texto foi implementado praticamente sem correção — só mudaram a situação e o CA-12 do desafio.
 
 **O que nós decidimos (e o agente não podia decidir):**
 - Quem pode cancelar: o responsável pela reserva ou a administração (`X-Papel: admin`); professor não cancela reserva de outro (403).
@@ -63,8 +63,8 @@ Quem não registra o erro, repete o erro.
 **Custo e tempo:** custo zero (ferramentas gratuitas). Tempo estimado: aula de sábado, 8h–12h, com o lab ocupando cerca de 80 minutos pelo roteiro (estimativa).
 
 **O que faríamos diferente:**
-- Fechar a situação da SPEC-002 ("em revisão" → aprovada) no fim do lab, para o Lab 4 não começar com a spec em aberto.
-- Marcar o checklist de conferência da SPEC na hora e resolver a ambiguidade secretaria × administração antes de sair da aula.
+- Registrar no diário, já no dia do lab, que o deslize da SPEC-002 era proposital, para a revisão posterior não tratá-lo como erro de processo.
+- Fechar a situação da SPEC-002 ("em revisão" → aprovada) e marcar o checklist de conferência depois da crítica, resolvendo a ambiguidade secretaria × administração antes de sair da aula.
 
 ---
 
