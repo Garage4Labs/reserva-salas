@@ -131,3 +131,15 @@ Quem não registra o erro, repete o erro.
 - **SPEC-002 implementada:** `DELETE /reservas/:id` com a precedência 400 → 404 → 403 → 409, bordas de 2h e de `admin` minúsculo, `status` ativa/cancelada e `GET /reservas?incluirCanceladas=true`; testes escritos antes do código, suíte verde.
 - **Terceira lição escrita:** `docs/licoes/L-03-todo-do-ca-3-esquecido.md`, a partir do TODO do CA-3 que ficou no código depois do Lab 1.
 - [preencher: se a proteção da `main` exigindo o check "testes" foi ligada nas configurações do GitHub — não foi possível confirmar/ativar pela ferramenta disponível]
+
+- **Desafios opcionais feitos (18/12/2026):** Lab 1 — mensagem do CA-3 dizendo a hora atual,
+  filtro `GET /reservas?sala=`, duração máxima de 4h (CA-5, borda exatamente 4h aceita);
+  Lab 2 — SPEC-003 agenda do dia escrita e implementada (`GET /agenda?dia=`), SPEC-004
+  reserva semanal só como SPEC (fora de escopo e 5 casos de borda, sem código, como pede o
+  desafio) e subagente crítico de SPEC (`.claude/agents/critico.md`); Lab 3 — 409 pela API,
+  capacidade (CA-4) e custo da revisão já estavam na `main` pelo PR #3; Lab 4 — L-02 virando
+  regra no revisor (já na `main`) e secretaria cancela qualquer reserva (CA-12 da SPEC-002).
+  Testes escritos antes do código e falhando primeiro; suíte verde ao final.
+- **Dois cards em paralelo (desafio difícil do Lab 4):** na prática, os PRs #2 e #3 tocaram o
+  mesmo `revisao-ia.yml` em branches diferentes; o conflito foi resolvido pelo fluxo escolhendo
+  o caminho completo (#3) e fechando o duplicado (#2) com comentário — sem merge forçado.

@@ -183,3 +183,25 @@ test('SPEC-002 CA-11: comparação exata de usuário e só admin minúsculo é a
   assert.equal(cancelarReserva([ativa()], '1', { usuario: 'coordenacao', papel: 'Admin' }, AGORA).status, 403);
   assert.equal(cancelarReserva([ativa()], '1', { usuario: 'coordenacao', papel: 'admin' }, AGORA).status, 200);
 });
+
+
+test('desafio Lab 1: mensagem do CA-3 diz a hora atual e o que fazer', () => {
+  const r = criarReserva([], pedido({ inicio: '2026-12-01T07:00:00-03:00', fim: '2026-12-01T09:00:00-03:00' }), AGORA);
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /2026-12-01T11:00:00\.000Z|08:00/);
+  assert.match(r.erro, /escolha um horário a partir de agora/);
+});
+
+test('desafio Lab 1 CA-5: duração maior que 4h é recusada; exatamente 4h é aceita', () => {
+  const longa = criarReserva([], pedido({ inicio: '2026-12-01T14:00:00-03:00', fim: '2026-12-01T18:00:01-03:00' }), AGORA);
+  assert.equal(longa.status, 400);
+  assert.match(longa.erro, /4 horas/);
+  const exata = criarReserva([], pedido({ inicio: '2026-12-01T14:00:00-03:00', fim: '2026-12-01T18:00:00-03:00' }), AGORA);
+  assert.equal(exata.status, 201);
+});
+
+test('desafio Lab 4 CA-12: secretaria cancela qualquer reserva', () => {
+  const r = cancelarReserva([ativa()], '1', { usuario: 'secretaria.geral', papel: 'secretaria' }, AGORA);
+  assert.equal(r.status, 200);
+  assert.equal(r.reserva.status, 'cancelada');
+});
