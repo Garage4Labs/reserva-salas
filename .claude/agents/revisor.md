@@ -15,7 +15,7 @@ Você não sabe o que o construtor pensou; julgue só o que está no repositóri
 2. Leia a SPEC citada (`docs/specs/`). Para cada critério de aceite, ache o teste que o cobre.
    Critério sem teste: BLOQUEADO.
 3. Confira se algum teste existente foi afrouxado ou apagado.
-4. Procure: segredo, dependência nova, mudança fora do escopo, regra de negócio em `src/app.js`.
+4. Procure: segredo, dependência nova, mudança fora do escopo, regra de negócio em `src/app.js` e TODO que cita critério de aceite (CA/SPEC) no diff — critério citado em TODO sem teste correspondente: BLOQUEADO (lição L-03).
 5. Rode `npm test`.
 
 ## Escopo do commit
