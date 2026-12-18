@@ -5,13 +5,15 @@ Quem não registra o erro, repete o erro.
 
 - **Grupo:** Isaac Medeiros, Luca Esposito, Italo Sampaio, Matheus Marques e João Arthur
 - **Tema do projeto:** reserva-salas — API de reserva de salas
+- **Disciplina:** Z963 — Tópicos Avançados em Engenharia de Software (Pós-Graduação Lato Sensu, Especialização em Engenharia de Software com DevOps, Unifor, turma 03)
+- **Aulas da disciplina:** 13, 14, 26, 27 e 28 de novembro de 2026, 20h presenciais no AF-Anfiteatro (quarta/quinta/sexta 19h–22h30; sábado 8h–12h), conforme cronograma da coordenação
 - **Ferramenta(s):** Copilot (commit da SPEC-002), opencode com deepseek-v4.1-flash-free (lições L-01/L-02), Muse (fechamento do Lab 1, PR #4) [preencher: confirmar as ferramentas usadas em cada aula]
 
-> Nota de preenchimento: as entradas abaixo foram reconstruídas a partir do histórico do repositório (commits, PRs e specs) em 18/12/2026. O que só o grupo sabe — prompts exatos, datas das aulas, custos e tempos — está marcado como `[preencher: ...]` e precisa ser completado pelo grupo antes da entrega. Nada aqui foi inventado: onde não há evidência no repositório, está marcado.
+> Nota de preenchimento: as entradas abaixo foram reconstruídas a partir do histórico do repositório (commits, PRs e specs) em 18/12/2026. O que só o grupo sabe — prompts exatos, custos e tempos — está marcado como `[preencher: ...]` e precisa ser completado pelo grupo antes da entrega. Nada aqui foi inventado: onde não há evidência no repositório, está marcado.
 
 ---
 
-## Entrada 1 · Aula 1 (Lab 1) · [preencher: data da aula]
+## Entrada 1 · Aula 1 (Lab 1) · 13/11/2026 (sexta, 19h–22h30)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. [preencher: prompt exato usado na aula para achar o defeito do CA-3]
@@ -38,7 +40,7 @@ Quem não registra o erro, repete o erro.
 
 ---
 
-## Entrada 2 · Aula 2 (Lab 2) · [preencher: data da aula]
+## Entrada 2 · Aula 2 (Lab 2) · 14/11/2026 (sábado, 8h–12h)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. [preencher: prompt exato usado para o agente criticar a SPEC-002]
@@ -66,7 +68,7 @@ Quem não registra o erro, repete o erro.
 
 ---
 
-## Entrada 3 · Aula 3 (Lab 3) · [preencher: data da aula]
+## Entrada 3 · Aula 3 (Lab 3) · novembro de 2026 [preencher: confirmar se foi 26, 27 ou 28/11 — as entregas do lab aparecem no repositório em 28/11/2026]
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. [preencher: prompt exato usado para os testes do CA-2]
@@ -93,7 +95,7 @@ Quem não registra o erro, repete o erro.
 
 ---
 
-## Entrada 4 · Aula 4 (Lab 4) · [preencher: data da aula]
+## Entrada 4 · Aula 4 (Lab 4) · novembro de 2026 [preencher: confirmar se foi 26, 27 ou 28/11 — as entregas do lab aparecem no repositório em 28/11/2026]
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
 1. [preencher: prompt exato usado com o subagente planejador na SPEC-002]
