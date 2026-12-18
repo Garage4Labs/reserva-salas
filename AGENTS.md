@@ -18,7 +18,7 @@ Especificações em `docs/specs/`. **Nenhum código sem SPEC; nenhum critério s
 - `src/app.js`: camada HTTP, sem regra de negócio
 - `src/salas.js`: dados das salas
 - `test/`: um arquivo de teste por módulo; cada teste cita o critério (`CA-1: …`)
-- `docs/specs/`: SPECs; `docs/licoes/`: lições aprendidas; `diario/`: diário de bordo do grupo
+- `docs/specs/`: SPECs; `docs/licoes/`: lições aprendidas; `diario/`: diário de bordo
 
 ## Como trabalhar
 1. Leia a SPEC da tarefa. Se algo estiver ambíguo, pergunte antes de codar.

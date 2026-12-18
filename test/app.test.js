@@ -172,3 +172,78 @@ test('SPEC-003: GET /agenda?dia= agrupa por sala, sem canceladas nem outro dia',
     assert.match((await erro.json()).erro, /AAAA-MM-DD/);
   }
 });
+
+
+// Revisão de cobertura (18/12/2026): corpo das respostas e bordas pela rota.
+test('GET /salas devolve as 3 salas com id, nome e capacidade', async () => {
+  const resp = await fetch(`${base}/salas`);
+  assert.equal(resp.status, 200);
+  assert.match(resp.headers.get('content-type'), /application\/json/);
+  const salas = await resp.json();
+  assert.deepEqual(salas.map((s) => s.id), ['lab-1', 'lab-2', 'auditorio']);
+  assert.ok(salas.every((s) => s.nome && Number.isInteger(s.capacidade)));
+});
+
+test('CA-3: POST /reservas no passado devolve 400 com o erro no corpo', async () => {
+  const resp = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sala: 'lab-1', inicio: '2026-12-01T07:00:00-03:00', fim: '2026-12-01T09:00:00-03:00', responsavel: 'prof.ana' }),
+  });
+  assert.equal(resp.status, 400);
+  assert.match((await resp.json()).erro, /passado/);
+});
+
+test('CA-4: POST /reservas acima da capacidade e com pessoas inválido devolve 400', async () => {
+  const basePedido = { sala: 'lab-1', inicio: '2026-12-09T09:00:00-03:00', fim: '2026-12-09T11:00:00-03:00', responsavel: 'prof.ana' };
+  for (const pessoas of [31, 0, 1.5, 'abc']) {
+    const resp = await fetch(`${base}/reservas`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...basePedido, pessoas }),
+    });
+    assert.equal(resp.status, 400, String(pessoas));
+    assert.ok((await resp.json()).erro);
+  }
+});
+
+test('SPEC-003 CA-4: GET /reservas?sala= de sala que não existe devolve 404 citando a sala', async () => {
+  const resp = await fetch(`${base}/reservas?sala=lab-9`);
+  assert.equal(resp.status, 404);
+  assert.match((await resp.json()).erro, /lab-9/);
+});
+
+test('SPEC-003 CA-4: filtro por sala combina com incluirCanceladas=true', async () => {
+  const reserva = await criarViaApi({ sala: 'lab-2', inicio: '2026-12-10T09:00:00-03:00', fim: '2026-12-10T11:00:00-03:00', responsavel: 'prof.combo' });
+  await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.combo' });
+  const semCanceladas = await (await fetch(`${base}/reservas?sala=lab-2`)).json();
+  assert.ok(!semCanceladas.some((r) => r.id === reserva.id));
+  const comCanceladas = await (await fetch(`${base}/reservas?sala=lab-2&incluirCanceladas=true`)).json();
+  assert.ok(comCanceladas.some((r) => r.id === reserva.id && r.status === 'cancelada'));
+  assert.ok(comCanceladas.every((r) => r.sala === 'lab-2'));
+});
+
+test('rota desconhecida e método sem rota devolvem 404', async () => {
+  for (const [metodo, caminho] of [['GET', '/nada'], ['DELETE', '/reservas'], ['PUT', '/reservas'], ['GET', '/reservas/1']]) {
+    const resp = await fetch(`${base}${caminho}`, { method: metodo });
+    assert.equal(resp.status, 404, `${metodo} ${caminho}`);
+    assert.ok((await resp.json()).erro);
+  }
+});
+
+test('SPEC-002 precedência pela rota: 400 antes de 404 e 403 antes de 409', async () => {
+  assert.equal((await cancelarViaApi('999', {})).status, 400);
+  assert.equal((await cancelarViaApi('999', { 'x-usuario': 'prof.ana' })).status, 404);
+  const reserva = await criarViaApi({ inicio: '2026-12-11T09:00:00-03:00', fim: '2026-12-11T11:00:00-03:00' });
+  await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.ana' });
+  assert.equal((await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.bruno' })).status, 403);
+});
+
+test('SPEC-003 CA-5: reserva às 22h aparece na agenda do dia dela pela rota', async () => {
+  const reserva = await criarViaApi({ sala: 'lab-1', inicio: '2026-12-12T22:00:00-03:00', fim: '2026-12-12T23:00:00-03:00', responsavel: 'prof.noite' });
+  const agenda = await (await fetch(`${base}/agenda?dia=2026-12-12`)).json();
+  assert.ok(agenda.salas['lab-1'].some((r) => r.id === reserva.id));
+  const seguinte = await (await fetch(`${base}/agenda?dia=2026-12-13`)).json();
+  assert.ok(!seguinte.salas['lab-1'].some((r) => r.id === reserva.id));
+  assert.deepEqual(Object.keys(agenda.salas), ['lab-1', 'lab-2', 'auditorio']);
+});

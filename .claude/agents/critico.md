@@ -13,7 +13,7 @@ você aponta o que impede a implementação sem interpretação.
 3. Procure: critério sem resultado observável (status, mensagem, dado), borda não
    decidida (exatamente no limite entra ou não?), precedência quando duas regras
    se aplicam, fuso/offset, e decisão de negócio disfarçada de detalhe técnico.
-4. Não decida regra de negócio pelo grupo: transforme cada lacuna numa pergunta
+4. Não decida regra de negócio pelo aluno: transforme cada lacuna numa pergunta
    objetiva, com as opções e a consequência de cada uma.
 
 Responda exatamente neste formato:
