@@ -1,4 +1,4 @@
-// Regras de reserva de salas (SPEC-001).
+// Regras de reserva de salas (SPEC-001 e SPEC-002).
 // Funções puras: recebem os dados e devolvem um resultado { status, reserva | erro }.
 // Não leem relógio nem banco por conta própria, por isso são fáceis de testar.
 import { SALAS, salaExiste } from './salas.js';
@@ -39,6 +39,7 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
 
   const conflito = reservas.find(
     (r) =>
+      r.status !== 'cancelada' &&
       r.sala === pedido.sala &&
       inicio < new Date(r.fim) &&
       fim > new Date(r.inicio),
@@ -51,11 +52,63 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
   }
 
   const reserva = {
-    id: reservas.length + 1,
+    id: reservas.reduce((max, r) => Math.max(max, r.id ?? 0), 0) + 1,
     sala: pedido.sala,
     inicio: inicio.toISOString(),
     fim: fim.toISOString(),
     responsavel: pedido.responsavel,
+    status: 'ativa',
   };
   return { status: 201, reserva };
+}
+
+
+const DUAS_HORAS_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * Tenta cancelar uma reserva (SPEC-002).
+ * Precedência: 400 cabeçalho → 404 id → 403 permissão →
+ * 409 já cancelada → 409 já começou → 409 prazo de 2h.
+ * @param {Array} reservas  reservas que já existem
+ * @param {string} id       id como veio na rota (validado aqui)
+ * @param {object} quem     { usuario, papel } dos cabeçalhos X-Usuario/X-Papel
+ * @param {Date} agora      momento atual (injetado)
+ */
+export function cancelarReserva(reservas, id, quem = {}, agora = new Date()) {
+  if (!quem.usuario || !String(quem.usuario).trim()) {
+    return { status: 400, erro: 'Cabeçalho X-Usuario é obrigatório: envie quem está cancelando' };
+  }
+  if (!/^[1-9]\d*$/.test(String(id))) {
+    return { status: 404, erro: 'Reserva não encontrada: confira o id em GET /reservas' };
+  }
+  const reserva = reservas.find((r) => r.id === Number(id));
+  if (!reserva) {
+    return { status: 404, erro: 'Reserva não encontrada: confira o id em GET /reservas' };
+  }
+  if (quem.usuario !== reserva.responsavel && quem.papel !== 'admin') {
+    return {
+      status: 403,
+      erro: 'Apenas o responsável pela reserva ou um administrador pode cancelar: peça ao responsável pela reserva',
+    };
+  }
+  if (reserva.status === 'cancelada') {
+    return {
+      status: 409,
+      erro: 'Reserva já está cancelada: consulte o histórico com GET /reservas?incluirCanceladas=true',
+    };
+  }
+  const inicio = new Date(reserva.inicio);
+  if (inicio <= agora) {
+    return {
+      status: 409,
+      erro: 'A reserva já começou e não pode ser cancelada: a sala continua reservada até o fim',
+    };
+  }
+  if (inicio - agora < DUAS_HORAS_MS) {
+    return {
+      status: 409,
+      erro: 'Só é possível cancelar até 2 horas antes do início: a sala continua reservada',
+    };
+  }
+  return { status: 200, reserva: { ...reserva, status: 'cancelada' } };
 }

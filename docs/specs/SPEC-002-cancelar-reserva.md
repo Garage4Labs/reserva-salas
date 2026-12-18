@@ -1,6 +1,6 @@
 # SPEC-002 · Cancelar reserva
 
-- **Situação:** em revisão
+- **Situação:** implementada (DELETE /reservas/:id, testes CA-1 a CA-11)
 - **Dono:** coordenação do curso
 
 ## Problema
