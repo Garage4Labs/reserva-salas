@@ -3,7 +3,7 @@
 Uma entrada por aula. Vale 20% da nota e é avaliado pela **honestidade**, não pela ausência de erro.
 Quem não registra o erro, repete o erro.
 
-- **Grupo:** Italo Souza Sampaio [preencher: nomes dos demais integrantes do grupo]
+- **Grupo:** Isaac Medeiros, Luca Esposito, Italo Sampaio, Matheus Marques e João Arthur
 - **Tema do projeto:** reserva-salas — API de reserva de salas
 - **Ferramenta(s):** Copilot (commit da SPEC-002), opencode com deepseek-v4.1-flash-free (lições L-01/L-02), Muse (fechamento do Lab 1, PR #4) [preencher: confirmar as ferramentas usadas em cada aula]
 
