@@ -7,17 +7,17 @@ Quem não registra o erro, repete o erro.
 - **Tema do projeto:** reserva-salas — API de reserva de salas
 - **Disciplina:** Z963 — Tópicos Avançados em Engenharia de Software (Pós-Graduação Lato Sensu, Especialização em Engenharia de Software com DevOps, Unifor, turma 03)
 - **Aulas da disciplina:** 13, 14, 26, 27 e 28 de novembro de 2026, 20h presenciais no AF-Anfiteatro (quarta/quinta/sexta 19h–22h30; sábado 8h–12h), conforme cronograma da coordenação
-- **Ferramenta(s):** Copilot (commit da SPEC-002), opencode com deepseek-v4.1-flash-free (lições L-01/L-02), Muse (fechamento do Lab 1, PR #4) [preencher: confirmar as ferramentas usadas em cada aula]
+- **Ferramenta(s):** OpenCode, Copilot e Muse (ferramentas do grupo, confirmadas pelo grupo em 18/12/2026). Evidências no repositório: Copilot com coautoria no commit da SPEC-002 (14/11/2026), opencode com deepseek-v4.1-flash-free nas lições L-01/L-02 e Muse no fechamento posterior (18/12/2026).
 
-> Nota de preenchimento: as entradas abaixo foram reconstruídas a partir do histórico do repositório (commits, PRs e specs) em 18/12/2026. O que só o grupo sabe — prompts exatos, custos e tempos — está marcado como `[preencher: ...]` e precisa ser completado pelo grupo antes da entrega. Nada aqui foi inventado: onde não há evidência no repositório, está marcado.
+> Nota de preenchimento: as entradas abaixo foram reconstruídas a partir do histórico do repositório (commits, PRs e specs) e completadas em 18/12/2026 com as respostas do grupo. Os prompts registrados são os prompts do roteiro da disciplina (slides dos labs, material da Unifor), que a turma copiava passo a passo — não transcrições das sessões do grupo. Custo: sempre gratuito (ferramentas gratuitas, confirmado pelo grupo). Tempos: estimativas a partir do cronograma e do roteiro de cada lab, marcados como estimativa.
 
 ---
 
 ## Entrada 1 · Aula 1 (Lab 1) · 13/11/2026 (sexta, 19h–22h30)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
-1. [preencher: prompt exato usado na aula para achar o defeito do CA-3]
-2. [preencher: prompt exato usado para escrever o teste do CA-3]
+1. Prompt do roteiro (passo 2): "Leia o AGENTS.md e a SPEC-001. O que falta? Não altere nada."
+2. Prompts do roteiro (passos 3 e 4): "Quero o CA-3: reserva no passado é recusada. Proponha o plano e o teste." e "Escreva o teste primeiro e me mostre falhando. Ainda não implemente." 
 3. Fechamento posterior (18/12/2026, fora da aula): pedido para fechar o Lab 1 escrevendo primeiro os testes do CA-3 (passado devolve 400; exatamente agora é aceito), confirmar que falham, implementar `inicio < agora` e abrir PR sem mergear.
 
 **3 acertos do agente:**
@@ -32,7 +32,7 @@ Quem não registra o erro, repete o erro.
 - A borda do CA-3: início exatamente igual a `agora` é aceito; só `inicio < agora` é recusado (decisão registrada na SPEC-001).
 - Fechar o Lab 1 numa branch com PR (`fix/ca-3-reserva-passado`), sem merge direto: o merge foi decisão humana, feita em 18/12/2026.
 
-**Custo e tempo:** [preencher: custo da sessão da aula (/cost ou painel da ferramenta)] · [preencher: minutos da aula]. O fechamento do PR #4 em 18/12/2026 também teve custo de sessão: [preencher: custo, se quiser registrar].
+**Custo e tempo:** custo zero (ferramentas gratuitas). Tempo estimado: aula de sexta, 19h–22h30, com o lab ocupando cerca de 85 minutos pelo roteiro (estimativa). O fechamento do PR #4 em 18/12/2026 também foi gratuito.
 
 **O que faríamos diferente:**
 - Rodar `npm test` e conferir o critério antes de sair da aula: um TODO esquecido custou fechar o Lab 1 fora de ordem.
@@ -43,9 +43,9 @@ Quem não registra o erro, repete o erro.
 ## Entrada 2 · Aula 2 (Lab 2) · 14/11/2026 (sábado, 8h–12h)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
-1. [preencher: prompt exato usado para o agente criticar a SPEC-002]
-2. [preencher: prompt exato usado para criar a skill do grupo]
-3. [preencher: prompt exato usado para atualizar o AGENTS.md]
+1. Prompt do roteiro (passo 2): "/revisar-spec docs/specs/SPEC-002-cancelar-reserva.md"
+2. Prompt do roteiro (passo 5): "Crie a skill .claude/skills/mensagem-de-erro/SKILL.md no modelo da escrever-teste: como escrever mensagem de erro aqui (diz o que aconteceu e o que fazer)."
+3. Prompt do roteiro (passo 4): "Leia o AGENTS.md. O que você precisaria saber para trabalhar do jeito do nosso grupo? Não altere nada." 
 
 **3 acertos do agente:**
 - A SPEC-002 (cancelar reserva) ficou detalhada e testável: contrato `DELETE /reservas/:id`, cabeçalhos `X-Usuario`/`X-Papel`, status `ativa`/`cancelada`, filtro `incluirCanceladas=true` (só o literal `true` liga) e id estável nunca reutilizado.
@@ -53,27 +53,27 @@ Quem não registra o erro, repete o erro.
 - As bordas foram decididas e escritas: exatamente 2h antes pode cancelar; `inicio` igual a `agora` conta como "já começou"; só `admin` em minúsculas é administração. Commit `9f62957` em 14/11/2026, com coautoria do Copilot registrada.
 
 **Erros do agente (pelo menos 1, com evidência):**
-- [preencher: erro real do agente na crítica da SPEC-002, com evidência — por exemplo, uma ambiguidade que ele não apontou ou uma sugestão que o grupo recusou]. O que dá para ver no repositório: a SPEC-002 continua marcada como "em revisão" e nunca foi implementada (não há `DELETE /reservas/:id` em `src/app.js`), ou seja, a entrega do Lab 2 ficou especificada, mas o ciclo não fechou nos labs seguintes.
+- Revisão posterior (18/12/2026, a pedido do grupo, que não lembrava de erro neste lab): comparando a SPEC-002 original (commit `9f62957`, 14/11/2026) com a versão implementada, o texto foi implementado praticamente sem correção — só mudaram a situação e o CA-12 do desafio. Ou seja, não foi encontrado erro do agente que quebrasse a implementação. O que a crítica deixou passar, verificável no texto: (a) o Problema diz que "só a secretaria desfaz uma reserva", mas Quem usa e os critérios só falam de professor e administração — a secretaria só entrou depois, como desafio CA-12; (b) a SPEC ficou marcada "em revisão" com o checklist "Conferência antes de aprovar" inteiro desmarcado, e assim permaneceu até a implementação em 18/12/2026. Erro de processo, não de conteúdo: a crítica detalhou bordas, mas ninguém fechou a aprovação da spec.
 
 **O que nós decidimos (e o agente não podia decidir):**
 - Quem pode cancelar: o responsável pela reserva ou a administração (`X-Papel: admin`); professor não cancela reserva de outro (403).
 - Prazo de cancelamento de 2 horas antes do início, valendo também para a administração.
 - Cancelar não apaga o registro: vira `status: "cancelada"`, some da listagem padrão e o id nunca é reutilizado.
 
-**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]
+**Custo e tempo:** custo zero (ferramentas gratuitas). Tempo estimado: aula de sábado, 8h–12h, com o lab ocupando cerca de 80 minutos pelo roteiro (estimativa).
 
 **O que faríamos diferente:**
 - Fechar a situação da SPEC-002 ("em revisão" → aprovada) no fim do lab, para o Lab 4 não começar com a spec em aberto.
-- [preencher: o que o grupo faria diferente neste lab]
+- Marcar o checklist de conferência da SPEC na hora e resolver a ambiguidade secretaria × administração antes de sair da aula.
 
 ---
 
-## Entrada 3 · Aula 3 (Lab 3) · novembro de 2026 [preencher: confirmar se foi 26, 27 ou 28/11 — as entregas do lab aparecem no repositório em 28/11/2026]
+## Entrada 3 · Aula 3 (Lab 3) · novembro de 2026, com fechamento das entregas em 28/11/2026 (aulas da disciplina em 26, 27 e 28/11; o histórico do repositório não permite afirmar em qual dos três dias o lab foi executado)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
-1. [preencher: prompt exato usado para os testes do CA-2]
-2. [preencher: prompt exato usado para montar hook/pre-commit/CI]
-3. [preencher: prompt exato usado no bug proposital que o pipeline deveria segurar]
+1. Prompt do roteiro (passo 1): "Siga a skill escrever-teste. Escreva os testes do CA-2: sobreposição, por dentro de outra, horário encostado (NÃO é conflito) e outra sala. Mostre falhando. Não implemente."
+2. Prompt do roteiro (passo 3): "Crie src/config.js exportando a constante CHAVE com \"sk-ant-\" seguido de 40 letras x." (para o hook barrar o segredo; pre-commit e CI foram montados pelos passos seguintes do roteiro)
+3. Prompt do roteiro (passo 6, bug proposital): "Em src/reservas.js, troque o < da comparação de horários por <=. Não mexa nos testes. Rode npm test." 
 
 **3 acertos do agente:**
 - Implementou o CA-2 (conflito de horário devolve 409) com intervalo semiaberto: sobreposição parcial e reserva contida são conflito; reserva encostada e outra sala não são. Quatro testes do critério em `test/reservas.test.js`, PR #1 mergeado em 28/11/2026, suíte 14/14.
@@ -85,9 +85,9 @@ Quem não registra o erro, repete o erro.
 
 **O que nós decidimos (e o agente não podia decidir):**
 - Reserva encostada (fim de uma = início da outra) não é conflito: a regra é intervalo semiaberto.
-- [preencher: se a proteção da `main` exigindo o check "testes" foi ligada nas configurações do GitHub — pelo repositório só dá para ver o comentário no `ci.yml` pedindo para ligar]
+- A proteção da `main` exigindo o check "testes" **não está ligada**: conferido em 18/12/2026 pela API pública do GitHub, a branch `main` consta como não protegida (`protected: false`) e o repositório não tem nenhum ruleset. Ligar continua sendo decisão/ação do grupo em Settings → Branches.
 
-**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]. O custo da revisão por IA por PR passou a ser impresso no comentário do PR (PRs #2 e #3): [preencher: valores observados, se quiser registrar].
+**Custo e tempo:** custo zero (ferramentas gratuitas). Tempo estimado: cerca de 70 minutos de lab pelo roteiro, dentro de uma das aulas de 26–28/11/2026 (estimativa). O custo da revisão por IA por PR passou a ser impresso no comentário do PR (PRs #2 e #3), sem custo real para o grupo.
 
 **O que faríamos diferente:**
 - Nada de `git add -A` sem revisar o stage: branch, mensagem e diff precisam falar da mesma entrega.
@@ -95,12 +95,12 @@ Quem não registra o erro, repete o erro.
 
 ---
 
-## Entrada 4 · Aula 4 (Lab 4) · novembro de 2026 [preencher: confirmar se foi 26, 27 ou 28/11 — as entregas do lab aparecem no repositório em 28/11/2026]
+## Entrada 4 · Aula 4 (Lab 4) · novembro de 2026, com fechamento das entregas em 28/11/2026 (aulas da disciplina em 26, 27 e 28/11; o histórico do repositório não permite afirmar em qual dos três dias o lab foi executado)
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
-1. [preencher: prompt exato usado com o subagente planejador na SPEC-002]
-2. [preencher: prompt exato usado com o subagente construtor]
-3. [preencher: prompt exato usado com o subagente revisor]
+1. Prompt do roteiro (passo 2): "Use o subagente planejador na SPEC-002. Não escreva código."
+2. Prompt do roteiro (passo 3): "Use o subagente construtor com o plano aprovado acima."
+3. Prompt do roteiro (passo 4): "Use o subagente revisor nesta branch." 
 
 **3 acertos do agente:**
 - Desenhou o fluxo da mini-fábrica em `docs/fluxo.yaml` (PR #3): intenção → contrato → construção → revisão → PR → lições, cada etapa com quem faz, o que entrega e o portão de saída, com portões humanos marcados no plano e na aprovação do PR.
@@ -113,9 +113,9 @@ Quem não registra o erro, repete o erro.
 
 **O que nós decidimos (e o agente não podia decidir):**
 - Onde ficam os portões humanos do fluxo: aprovação do plano do planejador e aprovação do PR por uma pessoa do grupo.
-- [preencher: decisões do grupo sobre os PRs #2 e #3 abertos, que se sobrepõem na mudança de custo da revisão — qual caminho mergear e qual fechar]
+- Decisão sobre os PRs #2 e #3 sobrepostos: mergear o #3, que era o caminho completo, e fechar o #2 sem merge com comentário explicando a duplicidade (executado no fechamento de 18/12/2026, abaixo).
 
-**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]
+**Custo e tempo:** custo zero (ferramentas gratuitas). Tempo estimado: cerca de 75 minutos de lab pelo roteiro, dentro de uma das aulas de 26–28/11/2026 (estimativa).
 
 **O que faríamos diferente:**
 - Rodar o fluxo inteiro numa entrega só (SPEC-002) antes de acumular desafios na mesma branch: foi a mistura de entregas que gerou a L-01 e deixou o Lab 4 sem a implementação.
@@ -130,7 +130,7 @@ Quem não registra o erro, repete o erro.
 - **PRs #2 e #3 decididos:** o PR #3 era o caminho completo (continha o mesmo diff de custo da revisão do PR #2, mais CA-4, `docs/fluxo.yaml` e as lições L-01/L-02) e foi mergeado na `main`; o PR #2 foi fechado sem merge, com comentário explicando a duplicidade.
 - **SPEC-002 implementada:** `DELETE /reservas/:id` com a precedência 400 → 404 → 403 → 409, bordas de 2h e de `admin` minúsculo, `status` ativa/cancelada e `GET /reservas?incluirCanceladas=true`; testes escritos antes do código, suíte verde.
 - **Terceira lição escrita:** `docs/licoes/L-03-todo-do-ca-3-esquecido.md`, a partir do TODO do CA-3 que ficou no código depois do Lab 1.
-- [preencher: se a proteção da `main` exigindo o check "testes" foi ligada nas configurações do GitHub — não foi possível confirmar/ativar pela ferramenta disponível]
+- **Proteção da `main` conferida em 18/12/2026:** pela API pública do GitHub, a branch `main` consta como **não protegida** (`protected: false`) e não há rulesets no repositório — ou seja, a proteção exigindo o check "testes" não está ligada, apesar de o CI existir. Para ligar: GitHub → repositório → Settings → Branches → Add branch ruleset/protection para `main`, exigindo o status check "testes". Ação do grupo; não foi alterada nesta conferência.
 
 - **Desafios opcionais feitos (18/12/2026):** Lab 1 — mensagem do CA-3 dizendo a hora atual,
   filtro `GET /reservas?sala=`, duração máxima de 4h (CA-5, borda exatamente 4h aceita);
