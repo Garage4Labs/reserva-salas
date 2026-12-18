@@ -44,7 +44,25 @@ const existente = (extra = {}) => ({
   ...extra,
 });
 
-// Lab 1: escreva aqui o teste do CA-3 ANTES de mexer em src/reservas.js.
+test('CA-3: reserva que começa no passado devolve 400', () => {
+  const r = criarReserva(
+    [],
+    pedido({ inicio: '2026-12-01T07:00:00-03:00', fim: '2026-12-01T09:00:00-03:00' }),
+    AGORA,
+  );
+  assert.equal(r.status, 400);
+  assert.match(r.erro, /passado/);
+});
+
+test('CA-3: reserva que começa exatamente agora é aceita', () => {
+  const r = criarReserva(
+    [],
+    pedido({ inicio: '2026-12-01T08:00:00-03:00', fim: '2026-12-01T10:00:00-03:00' }),
+    AGORA,
+  );
+  assert.equal(r.status, 201);
+  assert.equal(r.reserva.sala, 'lab-1');
+});
 
 test('CA-2: sobreposição parcial de horário na mesma sala devolve 409', () => {
   const r = criarReserva(

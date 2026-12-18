@@ -23,6 +23,9 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
     return { status: 400, erro: 'Datas inválidas: use ISO 8601, ex.: 2026-12-01T14:00:00-03:00' };
   }
   if (fim <= inicio) return { status: 400, erro: 'O fim precisa ser depois do início' };
+  if (inicio < agora) {
+    return { status: 400, erro: 'A reserva não pode começar no passado: escolha um horário a partir de agora' };
+  }
 
   if (pedido.pessoas !== undefined) {
     const sala = SALAS.find((s) => s.id === pedido.sala);
@@ -46,8 +49,6 @@ export function criarReserva(reservas, pedido, agora = new Date()) {
       erro: `Conflito de horário: ${pedido.sala} já reservada nesse horário. Escolha outro horário ou outra sala`,
     };
   }
-
-  // TODO CA-3 (SPEC-001): reserva que começa no passado é recusada com 400. (Lab 1)
 
   const reserva = {
     id: reservas.length + 1,
