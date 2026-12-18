@@ -45,7 +45,10 @@ jobs:
             echo "=== INSTRUÇÕES DO REVISOR ==="; cat .claude/agents/revisor.md
             echo "=== SPECS ==="; cat docs/specs/SPEC-*.md
             echo "=== DIFF DO PR ==="; cat diff.txt
-          } | claude -p "Você é o revisor descrito nas instruções acima. Revise o DIFF DO PR contra as SPECS. Você não pode rodar comandos: julgue pelo diff. Responda em português, em Markdown, no formato pedido." > revisao.md
+          } | claude -p "Você é o revisor descrito nas instruções acima. Revise o DIFF DO PR contra as SPECS. Você não pode rodar comandos: julgue pelo diff. Responda em português, em Markdown, no formato pedido." --output-format json > revisao.json
+          jq -r '.result // "Revisão sem resultado."' revisao.json > revisao.md
+          custo=$(jq -r '.total_cost_usd // 0' revisao.json)
+          printf '\n\n---\nCusto estimado da revisão por IA: US$ %.4f\n' "$custo" >> revisao.md
 
       - name: Comenta no PR
         if: steps.chave.outputs.ok == 'true'
