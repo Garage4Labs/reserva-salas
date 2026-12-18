@@ -120,3 +120,14 @@ Quem não registra o erro, repete o erro.
 **O que faríamos diferente:**
 - Rodar o fluxo inteiro numa entrega só (SPEC-002) antes de acumular desafios na mesma branch: foi a mistura de entregas que gerou a L-01 e deixou o Lab 4 sem a implementação.
 - Fechar os PRs no fim do lab: fluxo e lições fora da `main` não contam como entrega nem protegem o próximo lab.
+
+
+---
+
+## Fechamento · 18/12/2026 (fora de aula)
+
+- **Lab 1 fechado:** CA-3 implementado com teste antes do código (PR #4 mergeado; reserva no passado devolve 400, exatamente agora é aceita).
+- **PRs #2 e #3 decididos:** o PR #3 era o caminho completo (continha o mesmo diff de custo da revisão do PR #2, mais CA-4, `docs/fluxo.yaml` e as lições L-01/L-02) e foi mergeado na `main`; o PR #2 foi fechado sem merge, com comentário explicando a duplicidade.
+- **SPEC-002 implementada:** `DELETE /reservas/:id` com a precedência 400 → 404 → 403 → 409, bordas de 2h e de `admin` minúsculo, `status` ativa/cancelada e `GET /reservas?incluirCanceladas=true`; testes escritos antes do código, suíte verde.
+- **Terceira lição escrita:** `docs/licoes/L-03-todo-do-ca-3-esquecido.md`, a partir do TODO do CA-3 que ficou no código depois do Lab 1.
+- [preencher: se a proteção da `main` exigindo o check "testes" foi ligada nas configurações do GitHub — não foi possível confirmar/ativar pela ferramenta disponível]

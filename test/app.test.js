@@ -62,3 +62,83 @@ test('JSON inválido devolve 400', async () => {
   const resp = await fetch(`${base}/reservas`, { method: 'POST', body: '{isso não é json' });
   assert.equal(resp.status, 400);
 });
+
+
+// SPEC-002 · cancelar reserva (rota e cabeçalhos)
+async function criarViaApi(extra = {}) {
+  const resp = await fetch(`${base}/reservas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sala: 'lab-2',
+      inicio: '2026-12-04T11:00:00-03:00',
+      fim: '2026-12-04T13:00:00-03:00',
+      responsavel: 'prof.ana',
+      ...extra,
+    }),
+  });
+  assert.equal(resp.status, 201);
+  return resp.json();
+}
+const cancelarViaApi = (id, headers = {}) =>
+  fetch(`${base}/reservas/${id}`, { method: 'DELETE', headers });
+
+test('SPEC-002 CA-1: DELETE cancela, GET esconde e incluirCanceladas=true mostra', async () => {
+  const reserva = await criarViaApi();
+  assert.equal(reserva.status, 'ativa');
+  const outra = await criarViaApi({ inicio: '2026-12-04T14:00:00-03:00', fim: '2026-12-04T16:00:00-03:00' });
+
+  const resp = await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.ana' });
+  assert.equal(resp.status, 200);
+  const cancelada = await resp.json();
+  assert.equal(cancelada.id, reserva.id);
+  assert.equal(cancelada.status, 'cancelada');
+  assert.equal(cancelada.responsavel, 'prof.ana');
+
+  const padrao = await (await fetch(`${base}/reservas`)).json();
+  assert.ok(!padrao.some((r) => r.id === reserva.id));
+  assert.ok(padrao.some((r) => r.id === outra.id && r.status === 'ativa'));
+  for (const valor of ['TRUE', '1']) {
+    const lista = await (await fetch(`${base}/reservas?incluirCanceladas=${valor}`)).json();
+    assert.ok(!lista.some((r) => r.id === reserva.id), valor);
+  }
+  const comCanceladas = await (await fetch(`${base}/reservas?incluirCanceladas=true`)).json();
+  assert.equal(comCanceladas.filter((r) => r.id === reserva.id).length, 1);
+  assert.equal(comCanceladas.find((r) => r.id === reserva.id).status, 'cancelada');
+});
+
+test('SPEC-002 CA-3/CA-4: outro professor recebe 403 e admin cancela', async () => {
+  const reserva = await criarViaApi({ sala: 'auditorio', inicio: '2026-12-05T11:00:00-03:00', fim: '2026-12-05T13:00:00-03:00' });
+  const negado = await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.bruno', 'x-papel': 'professor' });
+  assert.equal(negado.status, 403);
+  assert.equal((await negado.json()).erro, 'Apenas o responsável pela reserva ou um administrador pode cancelar: peça ao responsável pela reserva');
+  const lista = await (await fetch(`${base}/reservas`)).json();
+  assert.ok(lista.some((r) => r.id === reserva.id && r.status === 'ativa'));
+
+  const admin = await cancelarViaApi(reserva.id, { 'x-usuario': 'coordenacao', 'x-papel': 'admin' });
+  assert.equal(admin.status, 200);
+  assert.equal((await admin.json()).status, 'cancelada');
+});
+
+test('SPEC-002 CA-8/CA-9/CA-10: já cancelada 409, id inválido 404, sem X-Usuario 400', async () => {
+  const reserva = await criarViaApi({ inicio: '2026-12-06T11:00:00-03:00', fim: '2026-12-06T13:00:00-03:00' });
+  assert.equal((await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.ana' })).status, 200);
+  const deNovo = await cancelarViaApi(reserva.id, { 'x-usuario': 'prof.ana' });
+  assert.equal(deNovo.status, 409);
+  assert.equal((await deNovo.json()).erro, 'Reserva já está cancelada: consulte o histórico com GET /reservas?incluirCanceladas=true');
+
+  for (const id of ['999', '0', '-1', '1.5', '01', 'abc']) {
+    const resp = await cancelarViaApi(id, { 'x-usuario': 'prof.ana' });
+    assert.equal(resp.status, 404, id);
+    assert.equal((await resp.json()).erro, 'Reserva não encontrada: confira o id em GET /reservas');
+  }
+
+  const ativaReserva = await criarViaApi({ inicio: '2026-12-06T14:00:00-03:00', fim: '2026-12-06T16:00:00-03:00' });
+  for (const headers of [{}, { 'x-usuario': '   ' }]) {
+    const resp = await cancelarViaApi(ativaReserva.id, headers);
+    assert.equal(resp.status, 400);
+    assert.equal((await resp.json()).erro, 'Cabeçalho X-Usuario é obrigatório: envie quem está cancelando');
+  }
+  const lista = await (await fetch(`${base}/reservas`)).json();
+  assert.ok(lista.some((r) => r.id === ativaReserva.id && r.status === 'ativa'));
+});

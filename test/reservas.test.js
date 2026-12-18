@@ -1,7 +1,7 @@
 // Testes das regras de reserva. Cada teste cita o critério de aceite (CA) da SPEC que ele prova.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarReserva } from '../src/reservas.js';
+import { criarReserva, cancelarReserva } from '../src/reservas.js';
 
 const AGORA = new Date('2026-12-01T08:00:00-03:00');
 const pedido = (extra = {}) => ({
@@ -112,4 +112,74 @@ test('CA-4: pedido acima da capacidade da sala devolve 400; no limite é aceito'
     excedido.erro,
     /Capacidade excedida: lab-1 comporta 30 pessoas, mas foram pedidas 31/,
   );
+});
+
+
+// SPEC-002 · cancelar reserva (regra pura)
+const ativa = (extra = {}) => ({
+  id: 1,
+  sala: 'lab-1',
+  inicio: '2026-12-01T11:00:00-03:00',
+  fim: '2026-12-01T13:00:00-03:00',
+  responsavel: 'prof.ana',
+  status: 'ativa',
+  ...extra,
+});
+
+test('SPEC-002 CA-1a: responsável cancela e recebe a reserva cancelada', () => {
+  const r = cancelarReserva([ativa()], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(r.status, 200);
+  assert.equal(r.reserva.status, 'cancelada');
+  assert.equal(r.reserva.responsavel, 'prof.ana');
+  assert.equal(r.reserva.inicio, '2026-12-01T11:00:00-03:00');
+});
+
+test('SPEC-002 CA-2: reserva cancelada não gera conflito e o id não é reutilizado', () => {
+  const cancelada = ativa({ status: 'cancelada', inicio: '2026-12-02T14:00:00-03:00', fim: '2026-12-02T16:00:00-03:00' });
+  const r = criarReserva([cancelada], pedido({ inicio: '2026-12-02T15:00:00-03:00', fim: '2026-12-02T17:00:00-03:00', responsavel: 'prof.bruno' }), AGORA);
+  assert.equal(r.status, 201);
+  assert.notEqual(r.reserva.id, 1);
+  assert.equal(r.reserva.status, 'ativa');
+});
+
+test('SPEC-002 CA-5/CA-6: prazo de 2h, com a borda exatamente 2h permitida', () => {
+  const perto = cancelarReserva([ativa({ inicio: '2026-12-01T09:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(perto.status, 409);
+  assert.equal(perto.erro, 'Só é possível cancelar até 2 horas antes do início: a sala continua reservada');
+  const admin = cancelarReserva([ativa({ inicio: '2026-12-01T09:00:00-03:00' })], '1', { usuario: 'coordenacao', papel: 'admin' }, AGORA);
+  assert.equal(admin.status, 409);
+  const borda = cancelarReserva([ativa({ inicio: '2026-12-01T10:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(borda.status, 200);
+  const outroOffset = cancelarReserva([ativa({ inicio: '2026-12-01T13:00:00Z' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(outroOffset.status, 200);
+});
+
+test('SPEC-002 CA-7: reserva que já começou não cancela, inclusive início igual a agora', () => {
+  const comecou = cancelarReserva([ativa({ inicio: '2026-12-01T08:00:00-03:00' })], '1', { usuario: 'prof.ana' }, new Date('2026-12-01T09:00:00-03:00'));
+  assert.equal(comecou.status, 409);
+  assert.equal(comecou.erro, 'A reserva já começou e não pode ser cancelada: a sala continua reservada até o fim');
+  const igual = cancelarReserva([ativa({ inicio: '2026-12-01T08:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(igual.status, 409);
+  assert.match(igual.erro, /já começou/);
+});
+
+test('SPEC-002 precedência: 400 cabeçalho, 404 id, 403 permissão, 409 já cancelada', () => {
+  assert.equal(cancelarReserva([], '999', {}, AGORA).status, 400);
+  assert.equal(cancelarReserva([], '999', { usuario: '   ' }, AGORA).status, 400);
+  assert.equal(cancelarReserva([], '999', { usuario: 'prof.ana' }, AGORA).status, 404);
+  for (const id of ['0', '-1', '1.5', '01', 'abc']) {
+    assert.equal(cancelarReserva([ativa()], id, { usuario: 'prof.ana' }, AGORA).status, 404, id);
+  }
+  assert.equal(cancelarReserva([ativa({ status: 'cancelada' })], '1', { usuario: 'prof.bruno' }, AGORA).status, 403);
+  const jaCancelada = cancelarReserva([ativa({ status: 'cancelada', inicio: '2026-12-01T07:00:00-03:00' })], '1', { usuario: 'prof.ana' }, AGORA);
+  assert.equal(jaCancelada.status, 409);
+  assert.match(jaCancelada.erro, /já está cancelada/);
+});
+
+test('SPEC-002 CA-11: comparação exata de usuário e só admin minúsculo é administração', () => {
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'Prof.Ana' }, AGORA).status, 403);
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'prof.ana ' }, AGORA).status, 403);
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'prof.ana', papel: 'Admin' }, AGORA).status, 200);
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'coordenacao', papel: 'Admin' }, AGORA).status, 403);
+  assert.equal(cancelarReserva([ativa()], '1', { usuario: 'coordenacao', papel: 'admin' }, AGORA).status, 200);
 });
