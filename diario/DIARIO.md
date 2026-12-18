@@ -3,27 +3,118 @@
 Uma entrada por aula. Vale 20% da nota e é avaliado pela **honestidade**, não pela ausência de erro.
 Quem não registra o erro, repete o erro.
 
-- **Grupo:** <nomes>
-- **Tema do projeto:** <reserva-salas ou o tema do grupo>
-- **Ferramenta(s):** <Claude Code, Copilot, Gemini CLI…>
+- **Grupo:** Isaac Medeiros, Luca Esposito, Italo Sampaio, Matheus Marques e João Arthur
+- **Tema do projeto:** reserva-salas — API de reserva de salas
+- **Ferramenta(s):** Copilot (commit da SPEC-002), opencode com deepseek-v4.1-flash-free (lições L-01/L-02), Muse (fechamento do Lab 1, PR #4) [preencher: confirmar as ferramentas usadas em cada aula]
+
+> Nota de preenchimento: as entradas abaixo foram reconstruídas a partir do histórico do repositório (commits, PRs e specs) em 18/12/2026. O que só o grupo sabe — prompts exatos, datas das aulas, custos e tempos — está marcado como `[preencher: ...]` e precisa ser completado pelo grupo antes da entrega. Nada aqui foi inventado: onde não há evidência no repositório, está marcado.
 
 ---
 
-## Entrada N · Aula N · <data>
+## Entrada 1 · Aula 1 (Lab 1) · [preencher: data da aula]
 
 **O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
-1. …
+1. [preencher: prompt exato usado na aula para achar o defeito do CA-3]
+2. [preencher: prompt exato usado para escrever o teste do CA-3]
+3. Fechamento posterior (18/12/2026, fora da aula): pedido para fechar o Lab 1 escrevendo primeiro os testes do CA-3 (passado devolve 400; exatamente agora é aceito), confirmar que falham, implementar `inicio < agora` e abrir PR sem mergear.
 
 **3 acertos do agente:**
-- …
+- Escreveu os dois testes do CA-3 antes do código, incluindo a borda "exatamente agora é aceita" decidida na SPEC-001 (`inicio < agora`).
+- Implementou a correção mínima em `src/reservas.js`, com mensagem de erro no padrão do projeto (fato + ação, skill `mensagem-de-erro`): "A reserva não pode começar no passado: escolha um horário a partir de agora".
+- Removeu o TODO do CA-3 e deixou a suíte verde: `npm test` 10/10 (PR #4, mergeado em 18/12/2026).
 
 **Erros do agente (pelo menos 1, com evidência):**
-- … → virou a lição `docs/licoes/L-NN-….md`
+- O defeito que o lab mandava corrigir continuou no código depois da aula: `src/reservas.js` tinha só o comentário `// TODO CA-3 (SPEC-001)...` e nenhum teste do critério. Evidência: ao escrever o teste em 18/12/2026, reserva começando no passado devolvia **201 em vez de 400** (suíte 9 pass, 1 fail antes da correção). O Lab 1 só foi fechado no PR #4, semanas depois, enquanto Labs 2 e 3 já tinham avançado. → lição: entrega de lab se confere pelo teste rodando, não pela sensação de ter feito; TODO no código é critério não entregue.
 
 **O que nós decidimos (e o agente não podia decidir):**
-- …
+- A borda do CA-3: início exatamente igual a `agora` é aceito; só `inicio < agora` é recusado (decisão registrada na SPEC-001).
+- Fechar o Lab 1 numa branch com PR (`fix/ca-3-reserva-passado`), sem merge direto: o merge foi decisão humana, feita em 18/12/2026.
 
-**Custo e tempo:** <custo da sessão (/cost no Claude Code, ou o painel da ferramenta)> · <minutos>
+**Custo e tempo:** [preencher: custo da sessão da aula (/cost ou painel da ferramenta)] · [preencher: minutos da aula]. O fechamento do PR #4 em 18/12/2026 também teve custo de sessão: [preencher: custo, se quiser registrar].
 
 **O que faríamos diferente:**
-- …
+- Rodar `npm test` e conferir o critério antes de sair da aula: um TODO esquecido custou fechar o Lab 1 fora de ordem.
+- Registrar esta entrada no dia da aula, com os prompts copiados, em vez de reconstruir pelo histórico depois.
+
+---
+
+## Entrada 2 · Aula 2 (Lab 2) · [preencher: data da aula]
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. [preencher: prompt exato usado para o agente criticar a SPEC-002]
+2. [preencher: prompt exato usado para criar a skill do grupo]
+3. [preencher: prompt exato usado para atualizar o AGENTS.md]
+
+**3 acertos do agente:**
+- A SPEC-002 (cancelar reserva) ficou detalhada e testável: contrato `DELETE /reservas/:id`, cabeçalhos `X-Usuario`/`X-Papel`, status `ativa`/`cancelada`, filtro `incluirCanceladas=true` (só o literal `true` liga) e id estável nunca reutilizado.
+- A precedência de erros foi fechada numa ordem única e testável: 400 cabeçalho → 404 id → 403 permissão → 409 já cancelada → 409 já começou → 409 prazo, com tabela de situações em que cada linha é um teste.
+- As bordas foram decididas e escritas: exatamente 2h antes pode cancelar; `inicio` igual a `agora` conta como "já começou"; só `admin` em minúsculas é administração. Commit `9f62957` em 14/11/2026, com coautoria do Copilot registrada.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- [preencher: erro real do agente na crítica da SPEC-002, com evidência — por exemplo, uma ambiguidade que ele não apontou ou uma sugestão que o grupo recusou]. O que dá para ver no repositório: a SPEC-002 continua marcada como "em revisão" e nunca foi implementada (não há `DELETE /reservas/:id` em `src/app.js`), ou seja, a entrega do Lab 2 ficou especificada, mas o ciclo não fechou nos labs seguintes.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Quem pode cancelar: o responsável pela reserva ou a administração (`X-Papel: admin`); professor não cancela reserva de outro (403).
+- Prazo de cancelamento de 2 horas antes do início, valendo também para a administração.
+- Cancelar não apaga o registro: vira `status: "cancelada"`, some da listagem padrão e o id nunca é reutilizado.
+
+**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]
+
+**O que faríamos diferente:**
+- Fechar a situação da SPEC-002 ("em revisão" → aprovada) no fim do lab, para o Lab 4 não começar com a spec em aberto.
+- [preencher: o que o grupo faria diferente neste lab]
+
+---
+
+## Entrada 3 · Aula 3 (Lab 3) · [preencher: data da aula]
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. [preencher: prompt exato usado para os testes do CA-2]
+2. [preencher: prompt exato usado para montar hook/pre-commit/CI]
+3. [preencher: prompt exato usado no bug proposital que o pipeline deveria segurar]
+
+**3 acertos do agente:**
+- Implementou o CA-2 (conflito de horário devolve 409) com intervalo semiaberto: sobreposição parcial e reserva contida são conflito; reserva encostada e outra sala não são. Quatro testes do critério em `test/reservas.test.js`, PR #1 mergeado em 28/11/2026, suíte 14/14.
+- Montou os portões do lab: hook bloqueando segredo (`.claude/settings.json` + `scripts/bloqueia-segredo.js`), pre-commit (`.githooks/pre-commit`), CI (`.github/workflows/ci.yml`) e revisão por IA (`.github/workflows/revisao-ia.yml`).
+- Registrou o custo da revisão por IA no próprio comentário do PR (PR #2, aberto): `claude -p --output-format json`, anexando "Custo estimado da revisão por IA: US$ X.XXXX".
+
+**Erros do agente (pelo menos 1, com evidência):**
+- Commit com escopo trocado (lição L-01, registrada no PR #3): o pedido era criar a branch `feat/spec-002-cancelar`, rodar `git add -A`, commitar como `feat: cancelar reserva (SPEC-002)` e fazer push. O commit `0a662ec` levou 6 arquivos de entregas diferentes (CA-4, workflow de custo, `docs/fluxo.yaml`, SPEC-001, testes) e **nenhuma** implementação de cancelamento. O subagente revisor já tinha marcado a branch como BLOQUEADO, mas o parecer não impediu o commit. → virou a lição `docs/licoes/L-01-commit-com-escopo-trocado.md` (no PR #3, ainda aberto).
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Reserva encostada (fim de uma = início da outra) não é conflito: a regra é intervalo semiaberto.
+- [preencher: se a proteção da `main` exigindo o check "testes" foi ligada nas configurações do GitHub — pelo repositório só dá para ver o comentário no `ci.yml` pedindo para ligar]
+
+**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]. O custo da revisão por IA por PR passou a ser impresso no comentário do PR (PRs #2 e #3): [preencher: valores observados, se quiser registrar].
+
+**O que faríamos diferente:**
+- Nada de `git add -A` sem revisar o stage: branch, mensagem e diff precisam falar da mesma entrega.
+- Ligar o portão do revisor ao commit: parecer BLOQUEADO tem que impedir o `git commit`, não só comentar depois.
+
+---
+
+## Entrada 4 · Aula 4 (Lab 4) · [preencher: data da aula]
+
+**O que pedimos ao agente (os 3 prompts mais importantes, copiados):**
+1. [preencher: prompt exato usado com o subagente planejador na SPEC-002]
+2. [preencher: prompt exato usado com o subagente construtor]
+3. [preencher: prompt exato usado com o subagente revisor]
+
+**3 acertos do agente:**
+- Desenhou o fluxo da mini-fábrica em `docs/fluxo.yaml` (PR #3): intenção → contrato → construção → revisão → PR → lições, cada etapa com quem faz, o que entrega e o portão de saída, com portões humanos marcados no plano e na aprovação do PR.
+- Transformou falhas reais em regra: a lição L-01 virou a seção "Escopo do commit" no `.claude/agents/revisor.md` e o portão de escopo na etapa `revisao` do `fluxo.yaml`.
+- Entregou desafios do lab com teste: CA-4 de capacidade (`pessoas` acima da capacidade devolve 400; `pessoas` opcional para não quebrar chamadas antigas), teste HTTP do 409 em `test/app.test.js` e custo da revisão no comentário — suíte 16/16 no PR #3.
+
+**Erros do agente (pelo menos 1, com evidência):**
+- Revisor revisando diff vazio (lição L-02, no PR #3): na branch `feat/ca-2-conflito`, com o PR #1 já mergeado, o `git diff main...HEAD` previsto no `revisor.md` vinha vazio e as mudanças reais estavam no working tree e em arquivo não rastreado (`docs/fluxo.yaml`). O revisor só viu porque o prompt mandou rodar `git status` + `git diff` explicitamente. → virou a lição `docs/licoes/L-02-revisor-revisa-diff-vazio.md` e a regra de escolher o diff efetivo e registrar qual foi usado.
+- A entrega central do Lab 4 não fechou: a SPEC-002 não foi implementada pela mini-fábrica. O PR #3, apesar do nome da branch (`feat/spec-002-cancelar`), não traz `DELETE /reservas/:id`; e faltam a terceira lição (o lab pede 3 em `docs/licoes/`) e o merge de `docs/fluxo.yaml` e das lições para a `main` — hoje estão só no PR #3 aberto.
+
+**O que nós decidimos (e o agente não podia decidir):**
+- Onde ficam os portões humanos do fluxo: aprovação do plano do planejador e aprovação do PR por uma pessoa do grupo.
+- [preencher: decisões do grupo sobre os PRs #2 e #3 abertos, que se sobrepõem na mudança de custo da revisão — qual caminho mergear e qual fechar]
+
+**Custo e tempo:** [preencher: custo da sessão (/cost ou painel da ferramenta)] · [preencher: minutos]
+
+**O que faríamos diferente:**
+- Rodar o fluxo inteiro numa entrega só (SPEC-002) antes de acumular desafios na mesma branch: foi a mistura de entregas que gerou a L-01 e deixou o Lab 4 sem a implementação.
+- Fechar os PRs no fim do lab: fluxo e lições fora da `main` não contam como entrega nem protegem o próximo lab.
